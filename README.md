@@ -1,4 +1,4 @@
-# lobbyR \@ NICAR 2026
+# lobbyR \@ IRE 2026
 
 ``` r
 include=FALSE
