@@ -1,7 +1,13 @@
-# lobbyR \@ IRE 2026
+---
+format:
+  html:
+    df-print: default
+  github-md:
+    df-print: default
+---
 
-``` r
-include=FALSE
+```{r}
+#| include: false
 
 knitr::opts_chunk$set(
   collapse = TRUE,
@@ -13,7 +19,7 @@ knitr::opts_chunk$set(
 
 # How to use federal lobbying disclosures?
 
-Disclosures identify which lobbyists and organizations are trying to shape specific bills, agencies, and policies, revealing how private interests interact with public officials.
+Disclosures identify which lobbyists and organizations are trying to shape specific bills, agencies, and policies, revealing how private interests interact with public officials. ​
 
 Knowing who is lobbying and on what issues helps the public and media understand the context behind legislative and regulatory decisions.
 
@@ -21,9 +27,15 @@ Here's some examples:
 
 Bloomberg(Kate Ackley): [AI Lobbying Soars in Washington, Among Big Firms and Upstarts](https://news.bloombergtax.com/bloomberg-government-news/ai-lobbying-soars-in-washington-among-big-firms-and-upstarts)
 
+Politico: [Inside the Warner Bros. lobbying bonanza](https://www.politico.com/news/2025/12/08/inside-the-warner-bros-lobbying-bonanza-00682276)
+
 Bloomberg(me): [Tax Prep, GOP-Aligned Groups Lobby to End IRS’ Direct File](https://news.bloombergtax.com/daily-tax-report/tax-prep-gop-aligned-groups-lobby-to-end-irs-direct-file)
 
-Politico: [Inside the Warner Bros. lobbying bonanza](https://www.politico.com/news/2025/12/08/inside-the-warner-bros-lobbying-bonanza-00682276)
+Bloomberg(also me): [Premium ACA Credits Top Health Lobbying Disclosures: BGOV Tax](https://news.bloombergtax.com/daily-tax-report/premium-aca-credits-top-health-lobbying-disclosures-bgov-tax?context=search&index=0)
+
+Bloomberg(still me): [Summer Tax Agenda to Hinge on GOP’s Bill Package Plan: BGOV Tax](https://news.bloombergtax.com/daily-tax-report/summer-tax-agenda-to-hinge-on-gops-bill-package-plan-bgov-tax?context=search&index=3)
+
+Disclosures don't have to be the story, they can help tell the story. Like sprinkles on a cupcake.
 
 # Ways to sift through and structure the data
 
@@ -43,13 +55,7 @@ The package includes helpers for searching by issue, client, registrant, and dat
 
 ### Installation
 
-You can install the development version of lobbyR from [GitHub](https://github.com/Lobbying-DisclosuRe/lobbyr):
-
-```{r}
-devtools::install_github("Lobbying-DisclosuRe/lobbyr")
-```
-
-Or you can download it from CRAN!
+You can download it from CRAN! Big shoutout to Aarushi for the help getting this done!
 
 ```{r}
 install.packages("lobbyR")
@@ -77,18 +83,21 @@ Here is [the visual representation](https://lda.senate.gov/filings/public/filing
 
 #load lobbyR
 library(lobbyR)
+library(tidyverse)
 
 # Set your API key (you'll be prompted to enter it securely)
+#API keys can be requested at: https://lda.senate.gov/api/register/
+# set_senate_api_key().
 
 if (FALSE) { # \dontrun{
   # just doing this so it doesn't run
-  set_senate_api_key()
+#  set_senate_api_key()
 } # }
 
 # Query filings for tax, company, or bill issues in the first quarter for a specific client/registrant
 seven_eleven_filings <- get_filings(
-  issues = c("fees", "foods", "immigration"),
-  issue_joiner = "or",
+# issues = c("fees", "foods", "immigration"),
+# issue_joiner = "or",
   client_name = "7 Eleven, Inc.",
   ending_date = "2025-1-25", # format yyyy-mm-dd
   starting_date = "2020-04-01", # format yyyy-mm-dd
@@ -100,23 +109,25 @@ seven_eleven_filings <- get_filings(
 dupes_flag_test <- flag_dupes(
   seven_eleven_filings,
   find_duplicates = TRUE,
-  attempt_cleaning = TRUE
+   attempt_cleaning = FALSE
+  #  attempt_cleaning = TRUE
 )
 
 # Flag and remove potential double-counting between registrant and client
 flagged_conflict <- flag_client_registrant_conflict(
   seven_eleven_filings,
   flag_conflict = TRUE,
-  clean_doublecounts = TRUE
+ clean_doublecounts = TRUE
 )
 ```
 
 ## A more complex example to get disclosures ready for textual analysis or to more simply eyeball it for patterns
 
-Remember it's on lobbyists to divulge what and who they were lobbying – to there's no exact science. No silver bullet to get every disclosure. The key is to try and find the most common terms. This example already has done some of the
+Remember it's on lobbyists to divulge what and who they were lobbying – to there's no exact science. No silver bullet to get every disclosure. The key is to try and find the most common terms. Here's something I [used for a story we did about the](https://news.bloombergtax.com/daily-tax-report/business-groups-raced-to-rid-gop-spending-bill-of-revenge-tax) "revenge tax"
 
 ```{r}
 #take a stab at some terms based on your reporting and then do a quick eyeball of how, what we're looking for, was being defined.
+#And we're not tidying this, so it's the full structured API response
 
 sec899_2025 <- get_filings(
   issues = c("899", "revenge tax", "unfair foreign tax", "Unfair Tax Prevention Act"),
@@ -163,14 +174,20 @@ no_tax_nas <- sec_899_estes_bill |>
 
 ```
 
+### SHINY APP
+
+I've also created a shiny app that you can tinker with that largely replicates the Senate's LDA page but does it in a way that's a little easier to parse. And I've built in many functions from the package into the app itself. It also generates a query you can copy and paste into r and use as the foundation of your code chunk to run your query.
+
+[You can find that here](https://github.com/Lobbying-DisclosuRe/lobbyR_NICAR/blob/main/lobby_r_app.R)
+
 ## Main Functions
 
 ### `get_filings()`
 
--   Query the U.S. Senate LDA API for lobbying filings.
--   Search by issue(s), client, registrant, filing period, and date range.
--   Returns a cleaned and optionally tidied data frame.
--   Includes a detailed disclaimer and fact-checking guidance.
+- Query the U.S. Senate LDA API for lobbying filings.
+- Search by issue(s), client, registrant, filing period, and date range.
+- Returns a cleaned and optionally tidied data frame.
+- Includes a detailed disclaimer and fact-checking guidance.
 
 #### Example
 
@@ -192,9 +209,9 @@ chamber_df <- get_filings(
 
 ### `flag_dupes()`
 
--   Flags filings that may be duplicates, amendments, or otherwise dubious.
--   Adds diagnostic columns to help identify problematic filings.
--   Optionally removes all but the latest filing for each registrant-client-quarter group.
+- Flags filings that may be duplicates, amendments, or otherwise dubious.
+- Adds diagnostic columns to help identify problematic filings.
+- Optionally removes all but the latest filing for each registrant-client-quarter group.
 
 #### Example
 
@@ -210,8 +227,8 @@ dupes_flag_test <- flag_dupes(
 
 ### `flag_client_registrant_conflict()`
 
--   Flags and (optionally) removes filings that could result in double-counting, such as when an entity files as both registrant and client.
--   Adds a flag column indicating which filings are likely to be duplicates.
+- Flags and (optionally) removes filings that could result in double-counting, such as when an entity files as both registrant and client.
+- Adds a flag column indicating which filings are likely to be duplicates.
 
 #### Example
 
@@ -227,8 +244,8 @@ flagged_and_clean_conflict <- flag_client_registrant_conflict(
 
 ### `set_senate_api_key()`
 
--   Securely store your U.S. Senate LDA API key using the `keyring` package.
--   Prompts you to enter your key, which is then used by `get_filings()`.
+- Securely store your U.S. Senate LDA API key using the `keyring` package.
+- Prompts you to enter your key, which is then used by `get_filings()`.
 
 #### Example
 
@@ -239,20 +256,12 @@ flagged_and_clean_conflict <- flag_client_registrant_conflict(
 set_senate_api_key()
 ```
 
-### SHINY APP
-
-I've also created a shiny app that you can tinker with that largely replicates the Senate's LDA page but does it in a way that's a little easier to parse. And I've built in many functions from the package into the app itself.
-
-[You can find that here](https://github.com/Lobbying-DisclosuRe/lobbyR_NICAR/blob/main/lobby_r_app.R)
-
-------------------------------------------------------------------------
-
 ## Data Cleaning and Best Practices
 
--   Always review flagged filings and potential double-counts by hand for critical analyses. There's lots of cases that don't get caught, unfortunately. For instance the 7 Eleven filing was spelled three different ways - "7-ELEVEN, INC", "7 ELEVEN, INC." and "7-ELEVEN, INC."
--   Use the `checkme` and `flag` columns to guide manual review. But there's always other cases. Feel free to flag and report them to me.
--   Only sum lobbying expenses for a registrant once per quarter/year to avoid double-counting.
--   Consult the filing document URL for source verification.
+- Always review flagged filings and potential double-counts by hand for critical analyses. There's lots of cases that don't get caught, unfortunately. For instance the 7 Eleven filing was spelled three different ways - "7-ELEVEN, INC", "7 ELEVEN, INC." and "7-ELEVEN, INC."
+- Use the `checkme` and `flag` columns to guide manual review. But there's always other cases. Feel free to flag and report them to me.
+- Only sum lobbying expenses for a registrant once per quarter/year to avoid double-counting.
+- Consult the filing document URL for source verification.
 
 ------------------------------------------------------------------------
 
@@ -264,20 +273,20 @@ I've also created a shiny app that you can tinker with that largely replicates t
 
 ## API Key
 
--   API keys can be requested at: <https://lda.senate.gov/api/register/>
--   Store your key securely with `set_senate_api_key()`.
+- API keys can be requested at: <https://lda.senate.gov/api/register/>
+- Store your key securely with `set_senate_api_key()`.
 
 ------------------------------------------------------------------------
 
 ## Dependencies
 
--   `httr2`
--   `dplyr`
--   `tidyr`
--   `stringr`
--   `keyring`
--   `readr`
--   `purrr`
+- `httr2`
+- `dplyr`
+- `tidyr`
+- `stringr`
+- `keyring`
+- `readr`
+- `purrr`
 
 ------------------------------------------------------------------------
 
@@ -307,4 +316,4 @@ This package was developed by Chris Cioffi. For questions, issues, or suggestion
 
 ## Acknowledgments
 
-Thanks to the U.S. Congress for providing open data and the guidance of American University's Aarushi Sahejpal. Thanks to AI tools and the R community for help and how-tos in creating some regexes and code patterns.
+Thanks to the U.S. Congress for providing open data and the guidance of American University's Aarushi Sahejpal. Thanks to AI tools and the R community for help and how-tos in creating some regexes and code patterns. ::: {style="text-align: center"} :::
