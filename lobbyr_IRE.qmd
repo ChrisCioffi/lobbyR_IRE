@@ -21,15 +21,19 @@ knitr::opts_chunk$set(
 
 Disclosures identify which lobbyists and organizations are trying to shape specific bills, agencies, and policies, revealing how private interests interact with public officials. ​
 
-Knowing who is lobbying and on what issues helps the public and media understand the context behind legislative and regulatory decisions. ​
+Knowing who is lobbying and on what issues helps the public and media understand the context behind legislative and regulatory decisions.
 
 Here's some examples:
 
 Bloomberg(Kate Ackley): [AI Lobbying Soars in Washington, Among Big Firms and Upstarts](https://news.bloombergtax.com/bloomberg-government-news/ai-lobbying-soars-in-washington-among-big-firms-and-upstarts)
 
+Politico: [Inside the Warner Bros. lobbying bonanza](https://www.politico.com/news/2025/12/08/inside-the-warner-bros-lobbying-bonanza-00682276)
+
 Bloomberg(me): [Tax Prep, GOP-Aligned Groups Lobby to End IRS’ Direct File](https://news.bloombergtax.com/daily-tax-report/tax-prep-gop-aligned-groups-lobby-to-end-irs-direct-file)
 
-Politico: [Inside the Warner Bros. lobbying bonanza](https://www.politico.com/news/2025/12/08/inside-the-warner-bros-lobbying-bonanza-00682276)
+Bloomberg(also me): [Premium ACA Credits Top Health Lobbying Disclosures: BGOV Tax](https://news.bloombergtax.com/daily-tax-report/premium-aca-credits-top-health-lobbying-disclosures-bgov-tax?context=search&index=0)
+
+Bloomberg(still me): [Summer Tax Agenda to Hinge on GOP’s Bill Package Plan: BGOV Tax](https://news.bloombergtax.com/daily-tax-report/summer-tax-agenda-to-hinge-on-gops-bill-package-plan-bgov-tax?context=search&index=3)
 
 Disclosures don't have to be the story, they can help tell the story. Like sprinkles on a cupcake.
 
@@ -51,13 +55,7 @@ The package includes helpers for searching by issue, client, registrant, and dat
 
 ### Installation
 
-You can install the development version of lobbyR from [GitHub](https://github.com/Lobbying-DisclosuRe/lobbyr):
-
-```{r}
-devtools::install_github("Lobbying-DisclosuRe/lobbyr")
-```
-
-Or you can download it from CRAN!
+You can download it from CRAN! Big shoutout to Aarushi for the help getting this done!
 
 ```{r}
 install.packages("lobbyR")
@@ -186,10 +184,10 @@ I've also created a shiny app that you can tinker with that largely replicates t
 
 ### `get_filings()`
 
--   Query the U.S. Senate LDA API for lobbying filings.
--   Search by issue(s), client, registrant, filing period, and date range.
--   Returns a cleaned and optionally tidied data frame.
--   Includes a detailed disclaimer and fact-checking guidance.
+- Query the U.S. Senate LDA API for lobbying filings.
+- Search by issue(s), client, registrant, filing period, and date range.
+- Returns a cleaned and optionally tidied data frame.
+- Includes a detailed disclaimer and fact-checking guidance.
 
 #### Example
 
@@ -211,9 +209,9 @@ chamber_df <- get_filings(
 
 ### `flag_dupes()`
 
--   Flags filings that may be duplicates, amendments, or otherwise dubious.
--   Adds diagnostic columns to help identify problematic filings.
--   Optionally removes all but the latest filing for each registrant-client-quarter group.
+- Flags filings that may be duplicates, amendments, or otherwise dubious.
+- Adds diagnostic columns to help identify problematic filings.
+- Optionally removes all but the latest filing for each registrant-client-quarter group.
 
 #### Example
 
@@ -229,8 +227,8 @@ dupes_flag_test <- flag_dupes(
 
 ### `flag_client_registrant_conflict()`
 
--   Flags and (optionally) removes filings that could result in double-counting, such as when an entity files as both registrant and client.
--   Adds a flag column indicating which filings are likely to be duplicates.
+- Flags and (optionally) removes filings that could result in double-counting, such as when an entity files as both registrant and client.
+- Adds a flag column indicating which filings are likely to be duplicates.
 
 #### Example
 
@@ -246,8 +244,8 @@ flagged_and_clean_conflict <- flag_client_registrant_conflict(
 
 ### `set_senate_api_key()`
 
--   Securely store your U.S. Senate LDA API key using the `keyring` package.
--   Prompts you to enter your key, which is then used by `get_filings()`.
+- Securely store your U.S. Senate LDA API key using the `keyring` package.
+- Prompts you to enter your key, which is then used by `get_filings()`.
 
 #### Example
 
@@ -260,10 +258,10 @@ set_senate_api_key()
 
 ## Data Cleaning and Best Practices
 
--   Always review flagged filings and potential double-counts by hand for critical analyses. There's lots of cases that don't get caught, unfortunately. For instance the 7 Eleven filing was spelled three different ways - "7-ELEVEN, INC", "7 ELEVEN, INC." and "7-ELEVEN, INC."
--   Use the `checkme` and `flag` columns to guide manual review. But there's always other cases. Feel free to flag and report them to me.
--   Only sum lobbying expenses for a registrant once per quarter/year to avoid double-counting.
--   Consult the filing document URL for source verification.
+- Always review flagged filings and potential double-counts by hand for critical analyses. There's lots of cases that don't get caught, unfortunately. For instance the 7 Eleven filing was spelled three different ways - "7-ELEVEN, INC", "7 ELEVEN, INC." and "7-ELEVEN, INC."
+- Use the `checkme` and `flag` columns to guide manual review. But there's always other cases. Feel free to flag and report them to me.
+- Only sum lobbying expenses for a registrant once per quarter/year to avoid double-counting.
+- Consult the filing document URL for source verification.
 
 ------------------------------------------------------------------------
 
@@ -275,20 +273,20 @@ set_senate_api_key()
 
 ## API Key
 
--   API keys can be requested at: <https://lda.senate.gov/api/register/>
--   Store your key securely with `set_senate_api_key()`.
+- API keys can be requested at: <https://lda.senate.gov/api/register/>
+- Store your key securely with `set_senate_api_key()`.
 
 ------------------------------------------------------------------------
 
 ## Dependencies
 
--   `httr2`
--   `dplyr`
--   `tidyr`
--   `stringr`
--   `keyring`
--   `readr`
--   `purrr`
+- `httr2`
+- `dplyr`
+- `tidyr`
+- `stringr`
+- `keyring`
+- `readr`
+- `purrr`
 
 ------------------------------------------------------------------------
 
